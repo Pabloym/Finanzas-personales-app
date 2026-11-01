@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hucha · Sé cuánto puedo gastar</title>
-<meta name="description" content="Apunta tus gastos e ingresos y Hucha hace las cuentas: lo que tienes, lo que te va a salir y lo que de verdad puedes gastar. Sin conectar tu banco.">
+<meta name="description" content="Apunta tus gastos e ingresos y Hucha hace las cuentas: cuánto llevas ahorrado este mes, qué recibos vienen y cómo vas a acabar el mes. Sin conectar tu banco.">
 <meta name="theme-color" content="#064E3B">
 <link rel="icon" href="favicon.png">
 
@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://pabloym.github.io/Finanzas-personales-app/icon.png">
 <meta property="og:locale" content="es_ES">
 <meta property="og:title" content="Hucha · Sé cuánto puedo gastar">
-<meta property="og:description" content="Lo que tienes, lo que te va a salir y lo que de verdad puedes gastar. Sin conectar tu banco.">
+<meta property="og:description" content="Cuánto llevas ahorrado, qué recibos vienen y cómo vas a acabar el mes. Sin conectar tu banco.">
 
 <!--
   Pagina escaparate: promociona la app, no la sustituye.
@@ -29,8 +29,13 @@
   servidor que la aloja. Los colores son los de constants/brand.ts y el estilo,
   el del carrusel de marketing/instagram.
 
-  Las cifras de ejemplo son las mismas del carrusel (1.240 €, 321,99 €, 718 €):
-  si cambian alli, que cambien aqui.
+  Las cifras de ejemplo cuadran entre si en toda la pagina: 2.500 € de ingresos,
+  1.260 € de gastos hasta hoy, 1.240 € ahorrados, 321,99 € de recibos por llegar
+  y 918 € de ahorro a fin de mes. Si se cambia una, que cuadren las demas.
+
+  La app esta en Google Play desde el 25 oct 2026: todos los botones de descarga
+  llevan a la ficha con referrer=utm_source=web, para ver en la Consola de Play
+  (Adquisicion de usuarios) cuantas instalaciones llegan desde aqui.
 -->
 <style>
   :root {
@@ -58,7 +63,9 @@
   header .wrap { display: flex; align-items: center; justify-content: space-between; height: 76px; }
   .brand { display: flex; align-items: center; gap: 12px; color: var(--white); text-decoration: none; font-weight: 700; font-size: 22px; letter-spacing: -.3px; }
   .brand img { width: 40px; height: 40px; border-radius: 11px; }
-  .soon { font-size: 14px; font-weight: 600; color: var(--mint-light); border: 1.5px solid rgba(45, 212, 191, .45); border-radius: 999px; padding: 6px 14px; white-space: nowrap; }
+  .get { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--forest-dark); background: var(--mint); border-radius: 999px; padding: 9px 18px; text-decoration: none; white-space: nowrap; transition: background-color .15s ease; }
+  .get:hover { background: var(--mint-light); }
+  .get svg { width: 14px; height: 14px; }
 
   /* ---------- Portada ---------- */
   .hero { background: var(--forest); color: var(--white); padding: 140px 0 0; overflow: hidden; position: relative; }
@@ -83,31 +90,63 @@
   .btn-ghost { color: var(--white); border: 1.5px solid rgba(248, 250, 252, .3); }
   .btn-ghost:hover { background: rgba(248, 250, 252, .08); }
   .btn svg { width: 20px; height: 20px; flex: none; }
+  .btn-play { min-height: 60px; padding: 0 30px; font-size: 17px; }
+  .btn-play small { display: block; font-size: 12px; font-weight: 600; opacity: .75; line-height: 1.2; }
+  .btn-play span { line-height: 1.25; text-align: left; }
   .note { font-size: 14px; color: rgba(153, 246, 228, .75); margin-top: 16px; }
 
-  /* ---------- Movil (maqueta de la pantalla Inicio) ---------- */
+  /* ---------- Movil (maqueta de la pantalla Inicio) ----------
+     Copia de app/(tabs)/index.tsx: saludo, pendientes, MonthlySavingsCard,
+     SummaryCards, GoalProgressCard y la barra de pestanas. Si Inicio cambia,
+     que cambie aqui. Los textos salen de i18n/locales/es.ts. */
   .phone {
-    width: 340px; margin: 0 auto; background: #0B1512; border-radius: 52px 52px 0 0; padding: 14px 14px 0;
+    width: 340px; margin: 0 auto; background: #0B1512; border-radius: 52px 52px 0 0; padding: 12px 12px 0;
     box-shadow: 0 40px 80px rgba(0, 0, 0, .35), inset 0 0 0 2px rgba(255, 255, 255, .06);
   }
-  .screen { background: var(--bg); border-radius: 40px 40px 0 0; padding: 18px 20px 28px; color: var(--text); min-height: 560px; }
-  .statusbar { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--muted); padding: 0 6px 18px; }
-  .s-label { font-size: 13px; color: var(--muted); font-weight: 600; }
-  .s-big { font-size: 40px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.1; }
-  .s-free { background: var(--forest); color: var(--white); border-radius: 22px; padding: 18px 20px; margin-top: 18px; }
-  .s-free .s-label { color: var(--mint-light); }
-  .s-free .s-big { color: var(--mint); font-size: 36px; }
-  .s-free small { display: block; font-size: 12px; color: var(--mint-light); opacity: .8; margin-top: 4px; line-height: 1.4; }
-  .s-forecast { display: flex; gap: 10px; margin-top: 14px; }
-  .s-forecast > div { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 12px 14px; }
-  .s-forecast b { display: block; font-size: 19px; letter-spacing: -.5px; }
-  .s-title { font-size: 14px; font-weight: 700; margin: 20px 0 6px; }
-  .s-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; font-size: 14px; }
-  .s-row + .s-row { border-top: 1px solid var(--border); }
-  .s-ico { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 16px; flex: none; background: var(--soft); }
-  .s-row .grow { flex: 1; line-height: 1.3; }
-  .s-row .grow small { display: block; color: var(--muted); font-size: 12px; }
-  .s-row b { font-weight: 700; }
+  .screen { background: var(--bg); border-radius: 40px 40px 0 0; color: var(--text); height: 600px; position: relative; overflow: hidden; }
+  .scroll { padding: 26px 16px 0; }
+  .s-head { display: flex; justify-content: space-between; align-items: flex-start; }
+  .s-hello { font-size: 21px; font-weight: 700; letter-spacing: -.4px; line-height: 1.2; }
+  .s-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .s-bell-wrap { position: relative; margin-top: 2px; }
+  .s-bell { width: 22px; height: 22px; color: var(--text); display: block; }
+  .s-bell-wrap::after { content: ""; position: absolute; top: -1px; right: -1px; width: 7px; height: 7px; border-radius: 50%; background: var(--negative); }
+  .s-card { background: var(--surface); border-radius: 18px; box-shadow: 0 1px 3px rgba(23, 33, 43, .06), 0 4px 14px -6px rgba(23, 33, 43, .1); }
+  .s-pending { display: flex; align-items: center; gap: 10px; background: #FDEBD3; border-radius: 18px; padding: 12px; margin-top: 16px; }
+  .s-pending .ic { width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #EA580C; display: grid; place-items: center; flex: none; }
+  .s-pending .grow { flex: 1; line-height: 1.25; }
+  .s-pending b { display: block; font-size: 12.5px; }
+  .s-pending small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .s-pending .go { font-size: 12px; font-weight: 600; color: var(--forest); }
+  .s-save { display: flex; align-items: center; gap: 10px; padding: 16px; margin-top: 10px; }
+  .s-save .grow { flex: 1; }
+  .s-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .s-big { font-size: 30px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; color: var(--positive); margin-top: 8px; }
+  .s-save small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+  .donut { width: 66px; height: 66px; flex: none; position: relative; display: grid; place-items: center; text-align: center; line-height: 1.1; }
+  .donut svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .donut b { display: block; font-size: 13px; }
+  .donut small { display: block; font-size: 9px; color: var(--muted); }
+  .s-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 10px; }
+  .s-trio .s-card { padding: 10px 9px; }
+  .s-trio .ic { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 8px; }
+  .s-trio .ic svg { width: 13px; height: 13px; }
+  .s-trio span { display: block; font-size: 10px; color: var(--muted); }
+  .s-trio b { display: block; font-size: 14px; letter-spacing: -.3px; margin: 1px 0; white-space: nowrap; }
+  .s-title { font-size: 14px; font-weight: 700; margin: 16px 0 8px; }
+  .s-goal { padding: 13px 14px; }
+  .s-goal .top { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+  .s-goal .top em { margin-left: auto; font-style: normal; font-size: 10px; color: var(--muted); font-weight: 600; }
+  .s-goal .ic { width: 24px; height: 24px; border-radius: 50%; background: #D1FAE5; color: var(--positive); display: grid; place-items: center; }
+  .s-goal .amt { font-size: 19px; font-weight: 800; color: var(--positive); margin-top: 8px; letter-spacing: -.4px; }
+  .s-goal small { font-size: 10.5px; color: var(--muted); }
+  .s-goal .bar { height: 6px; border-radius: 3px; background: var(--soft); margin-top: 8px; overflow: hidden; }
+  .s-goal .bar i { display: block; height: 100%; width: 80%; background: var(--positive); border-radius: 3px; }
+  .s-tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; text-align: center; font-size: 9.5px; color: var(--muted); font-weight: 600; }
+  .s-tabs svg { width: 18px; height: 18px; display: block; margin: 0 auto 3px; }
+  .s-tabs .on { color: var(--forest); }
+  .s-fab { width: 46px; height: 46px; border-radius: 50%; background: var(--forest); color: #fff; display: grid; place-items: center; margin: -30px auto 0; box-shadow: 0 6px 14px rgba(6, 78, 59, .35); }
+  .s-fab svg { width: 22px; height: 22px; margin: 0; }
   .pos { color: var(--positive); }
   .neg { color: var(--negative); }
 
@@ -140,10 +179,20 @@
   .compare .later .label { color: var(--mint-light); }
   .compare .later .big { color: var(--mint); }
 
-  .free-box { background: var(--forest); color: var(--white); border-radius: var(--radius); padding: 28px 32px; margin-top: 16px; }
-  .free-box .label { color: var(--mint-light); font-weight: 600; }
-  .free-box .big { font-size: clamp(56px, 7vw, 84px); font-weight: 800; letter-spacing: -.04em; line-height: 1; color: var(--mint); margin-top: 6px; font-variant-numeric: tabular-nums; }
-
+  .budgets { padding: 8px 30px; }
+  .b-row { padding: 18px 0; }
+  .b-row + .b-row { border-top: 1px solid var(--border); }
+  .b-top { display: flex; justify-content: space-between; gap: 12px; font-size: 18px; }
+  .b-top b { font-variant-numeric: tabular-nums; }
+  .b-top span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .b-top span:last-child b { color: var(--text); }
+  .b-bar { height: 10px; border-radius: 5px; background: var(--soft); margin-top: 10px; overflow: hidden; }
+  .b-bar i { display: block; height: 100%; border-radius: 5px; background: var(--positive); }
+  .b-bar.warn i { background: var(--warning); }
+  .b-bar.over i { background: var(--negative); }
+  .b-row small { display: block; font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .b-row small.warn { color: var(--warning); }
+  .b-row small.over { color: var(--negative); }
   /* ---------- Tres toques ---------- */
   .steps-band { background: var(--surface); border-block: 1px solid var(--border); }
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 64px; counter-reset: step; }
@@ -219,6 +268,7 @@
     html { scroll-behavior: auto; }
     .reveal { opacity: 1; transform: none; transition: none; }
   }
+  details a { color: var(--forest); font-weight: 600; }
   a:focus-visible, summary:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; border-radius: 8px; }
 
   /* ---------- Movil y tablet ---------- */
@@ -237,13 +287,15 @@
   @media (max-width: 560px) {
     body { font-size: 16px; }
     .wrap { padding: 0 16px; }
-    .soon { display: none; }
-    .phone { width: 300px; }
-    .screen { min-height: 500px; padding: 16px 16px 24px; }
+    .get { padding: 8px 14px; font-size: 14px; }
+    .phone { width: 324px; }
+    .screen { height: 560px; }
+    .budgets { padding: 4px 20px; }
+    .b-top { font-size: 16px; }
     .trust { grid-template-columns: 1fr; gap: 28px; }
     .card { padding: 6px 20px; }
     .row { font-size: 16px; padding: 15px 0; }
-    .compare .card, .free-box { padding: 22px 22px; }
+    .compare .card { padding: 22px; }
     .plan { padding: 28px 24px; }
     .btn { width: 100%; justify-content: center; }
   }
@@ -254,7 +306,7 @@
 <header>
   <div class="wrap">
     <a class="brand" href="#" aria-label="Hucha, inicio"><img src="icon.png" alt="" width="40" height="40">Hucha</a>
-    <span class="soon">Pronto en Google Play</span>
+    <a class="get" href="https://play.google.com/store/apps/details?id=com.pym.huchaapp&amp;referrer=utm_source%3Dweb%26utm_medium%3Dlanding" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14.2-8.5a1 1 0 0 0 0-1.72L6.5 2.64A1 1 0 0 0 5 3.5z"/></svg>Descargar</a>
   </div>
 </header>
 
@@ -265,35 +317,60 @@
   <div class="wrap">
     <div class="hero-copy">
       <h1><span>Sé cuánto tengo.</span><span>Sé qué viene.</span><span class="mint">Sé cuánto puedo gastar.</span></h1>
-      <p class="lead">Apuntas tus gastos e ingresos y Hucha hace las cuentas: lo que tienes hoy, lo que te va a salir y lo que de verdad puedes gastar. Sin conectar tu banco.</p>
+      <p class="lead">Apuntas tus gastos e ingresos y Hucha hace las cuentas: cuánto llevas ahorrado, qué recibos vienen y cómo vas a acabar el mes. Sin conectar tu banco.</p>
       <div class="cta-row">
-        <a class="btn btn-mint" href="https://www.instagram.com/hucha_finanzas_personales/" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
-          Avísame cuando salga
+        <a class="btn btn-mint btn-play" href="https://play.google.com/store/apps/details?id=com.pym.huchaapp&amp;referrer=utm_source%3Dweb%26utm_medium%3Dlanding" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14.2-8.5a1 1 0 0 0 0-1.72L6.5 2.64A1 1 0 0 0 5 3.5z"/></svg>
+          <span><small>Descárgala gratis en</small>Google Play</span>
         </a>
         <a class="btn btn-ghost" href="#como-funciona">Cómo funciona</a>
       </div>
-      <p class="note">Estamos terminándola. La anunciaremos en Instagram, @hucha_finanzas_personales.</p>
+      <p class="note">Gratis para Android. Sin registrarte y sin conectar tu banco.</p>
     </div>
 
-    <div class="phone reveal" role="img" aria-label="Pantalla de inicio de Hucha: 1.240 euros disponibles, 718 euros de dinero libre y los próximos recibos.">
+    <div class="phone reveal" role="img" aria-label="Pantalla de Inicio de Hucha: 1.240 euros ahorrados este mes, el 50 % de los ingresos, y una previsión de 918 euros de ahorro a fin de mes.">
       <div class="screen" aria-hidden="true">
-        <div class="statusbar"><span>9:41</span><span>Inicio</span></div>
-        <p class="s-label">Dinero disponible</p>
-        <p class="s-big num-font">1.240 €</p>
-        <div class="s-free">
-          <p class="s-label">Dinero libre</p>
-          <p class="s-big num-font"><span data-count="718">718</span> €</p>
-          <small>Lo que puedes gastar sin comprometer tus recibos ni tu ahorro.</small>
+        <div class="scroll">
+          <div class="s-head">
+            <div><p class="s-hello">¡Hola, Laura! 👋</p><p class="s-sub">Así van tus finanzas este mes</p></div>
+            <span class="s-bell-wrap"><svg class="s-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
+          </div>
+          <div class="s-pending">
+            <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="12" r="8"/><path d="M11 8v4l2.5 1.5"/><path d="M21 9v4"/><path d="M21 16.5h.01"/></svg></span>
+            <span class="grow"><b>Tienes 2 movimientos pendientes</b><small>Confírmalos para que cuenten en tu saldo</small></span>
+            <span class="go">Revisar</span>
+          </div>
+          <div class="s-card s-save">
+            <div class="grow">
+              <p class="s-label">Ahorro este mes</p>
+              <p class="s-big num-font">+<span data-count="1240">1.240</span> €</p>
+              <small>Este mes estás gastando menos de lo que ingresas</small>
+            </div>
+            <div class="donut">
+              <svg viewBox="0 0 66 66"><circle cx="33" cy="33" r="28" fill="none" stroke="#E3E9E6" stroke-width="7"/><circle cx="33" cy="33" r="28" fill="none" stroke="#059669" stroke-width="7" stroke-linecap="round" stroke-dasharray="88 176"/></svg>
+              <span><b>50%</b><small>ahorrado</small></span>
+            </div>
+          </div>
+          <div class="s-trio">
+            <div class="s-card"><span class="ic" style="background:#D1FAE5;color:#059669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><path d="M16 14h.01"/></svg></span><span>Ingresos</span><b class="num-font">2.500 €</b><span>Este mes</span></div>
+            <div class="s-card"><span class="ic" style="background:#FEE2E2;color:#DC2626"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg></span><span>Gastos</span><b class="num-font">1.260 €</b><span>Hasta hoy</span></div>
+            <div class="s-card"><span class="ic" style="background:#DCF0E8;color:#064E3B"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9c0-3-3-5-7-5S4 6 4 10c0 2 1 3.5 2 4.5V18h3v-2h4v2h3v-3c1.2-.6 2-1.5 2.4-2.5H20V9h-1z"/><path d="M15 9h.01"/></svg></span><span>Ahorro</span><b class="num-font">918 €</b><span>Fin de mes</span></div>
+          </div>
+          <p class="s-title">Tus objetivos</p>
+          <div class="s-card s-goal">
+            <div class="top"><span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>Vacaciones<em>Anual</em></div>
+            <p class="amt num-font">1.600 €</p>
+            <small>de 2.000 € este año</small>
+            <div class="bar"><i></i></div>
+          </div>
         </div>
-        <div class="s-forecast">
-          <div><span class="s-label">Ahora</span><b class="num-font">1.240 €</b></div>
-          <div><span class="s-label">Fin de mes</span><b class="num-font">918 €</b></div>
+        <div class="s-tabs">
+          <span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Inicio</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Movimientos</span>
+          <span><span class="s-fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span></span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Análisis</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Cuenta</span>
         </div>
-        <p class="s-title">Próximos movimientos</p>
-        <div class="s-row"><span class="s-ico">💡</span><span class="grow">Luz<small>18 oct</small></span><b class="neg num-font">−64,00 €</b></div>
-        <div class="s-row"><span class="s-ico">🏋️</span><span class="grow">Gimnasio<small>20 oct</small></span><b class="neg num-font">−30,00 €</b></div>
-        <div class="s-row"><span class="s-ico">🎬</span><span class="grow">Netflix<small>24 oct</small></span><b class="neg num-font">−17,99 €</b></div>
       </div>
     </div>
   </div>
@@ -325,12 +402,12 @@
       <div>
         <span class="eyebrow">02 · Sé cuánto tengo</span>
         <h2>¿Con cuánto llego a fin de mes?</h2>
-        <p class="lead">Tu saldo de hoy no es tu saldo del día 30. Hucha separa siempre el dinero que tienes del que vas a tener, con la nómina y los recibos que faltan.</p>
+        <p class="lead">Lo que llevas ahorrado hoy no es lo que te quedará el día 30. Hucha separa siempre lo que ya ha pasado de lo que falta por llegar, y te dice con cuánto acabarás el mes.</p>
       </div>
       <div class="visual compare">
-        <div class="card"><p class="label">Hoy, día 12</p><p class="big">1.240 €</p></div>
+        <div class="card"><p class="label">Ahorrado hasta hoy</p><p class="big">1.240 €</p></div>
         <div class="arrow" aria-hidden="true">↓</div>
-        <div class="card later"><p class="label">Día 30, con los recibos cobrados</p><p class="big">918 €</p></div>
+        <div class="card later"><p class="label">A fin de mes, con los recibos cobrados</p><p class="big">918 €</p></div>
       </div>
     </div>
 
@@ -338,17 +415,13 @@
       <div>
         <span class="eyebrow">03 · Sé cuánto puedo gastar</span>
         <h2>¿Cuánto puedo gastar sin pillarme los dedos?</h2>
-        <p class="lead">El <strong>dinero libre</strong> es lo que te queda después de apartar los recibos que vienen y lo que quieres ahorrar. Es la cifra que miras antes de decir que sí a esa cena.</p>
+        <p class="lead">Ponle un tope al mes, o a cada categoría. Hucha te enseña cuánto llevas y cuánto te queda, y te avisa antes de que te pases. Es lo que miras antes de decir que sí a esa cena.</p>
       </div>
       <div class="visual">
-        <div class="card">
-          <div class="row"><span>Tienes</span><b>1.240,00 €</b></div>
-          <div class="row"><span>Recibos que vienen</span><b class="neg">−321,99 €</b></div>
-          <div class="row"><span>Tu ahorro del mes</span><b class="neg">−200,00 €</b></div>
-        </div>
-        <div class="free-box">
-          <p class="label">Dinero libre</p>
-          <p class="big"><span data-count="718">718</span> €</p>
+        <div class="card budgets">
+          <div class="b-row"><div class="b-top"><span>Restaurantes</span><span><b>145</b> / 200 €</span></div><div class="b-bar"><i style="width:73%"></i></div><small>73 % · te quedan 55 €</small></div>
+          <div class="b-row"><div class="b-top"><span>Supermercado</span><span><b>262</b> / 300 €</span></div><div class="b-bar warn"><i style="width:87%"></i></div><small class="warn">87 % · cerca del límite</small></div>
+          <div class="b-row"><div class="b-top"><span>Ocio</span><span><b>96</b> / 80 €</span></div><div class="b-bar over"><i style="width:100%"></i></div><small class="over">120 % · te has pasado 16 €</small></div>
         </div>
       </div>
     </div>
@@ -449,7 +522,7 @@
         <p class="price">Para siempre</p>
         <ul>
           <li>Gastos e ingresos sin límite</li>
-          <li>Dinero disponible, dinero libre y previsión</li>
+          <li>Tu ahorro del mes y la previsión a fin de mes</li>
           <li>Historial con filtros</li>
           <li>Estadísticas por categoría y por mes</li>
           <li>Objetivos de ahorro</li>
@@ -459,7 +532,7 @@
       <div class="plan premium reveal">
         <span class="badge">Premium</span>
         <h3>Premium</h3>
-        <p class="price">Precio en el lanzamiento</p>
+        <p class="price">Mensual, anual o de por vida</p>
         <ul>
           <li>Todo lo del plan gratis, sin anuncios</li>
           <li>Movimientos programados con aviso el día que tocan</li>
@@ -481,19 +554,19 @@
   <div class="wrap">
     <div class="faq reveal">
       <details>
-        <summary>¿Cuándo sale?</summary>
-        <p>Estamos con los últimos detalles. Saldrá primero en Google Play y lo anunciaremos en Instagram, en <a href="https://www.instagram.com/hucha_finanzas_personales/" rel="noopener">@hucha_finanzas_personales</a>.</p>
+        <summary>¿Dónde la descargo?</summary>
+        <p>En <a href="https://play.google.com/store/apps/details?id=com.pym.huchaapp&amp;referrer=utm_source%3Dweb%26utm_medium%3Dlanding" rel="noopener">Google Play</a>, gratis. Búscala como «Hucha: control de gastos».</p>
       </details>
       <details>
         <summary>¿Y en iPhone?</summary>
-        <p>Empezamos por Android. Si la app funciona como esperamos, el siguiente paso es el iPhone.</p>
+        <p>De momento solo está en Android. El siguiente paso es el iPhone.</p>
       </details>
       <details>
         <summary>¿Tengo que conectar mi banco?</summary>
         <p>No. Hucha no se conecta a ningún banco ni te pide tarjetas o cuentas. Apuntas tus gastos e ingresos y ella hace las cuentas.</p>
       </details>
       <details>
-        <summary>¿Necesito crear una cuenta?</summary>
+        <summary>¿Tengo que crear una cuenta?</summary>
         <p>No para usarla. Solo hace falta si quieres compartir gastos con tu pareja.</p>
       </details>
       <details>
@@ -509,9 +582,12 @@
   <div class="wrap reveal">
     <img src="icon.png" alt="" width="96" height="96">
     <h2><span>Sé cuánto tengo. Sé qué viene.</span><span class="mint">Sé cuánto puedo gastar.</span></h2>
-    <p class="lead">Pronto en Google Play. Síguenos y te avisamos el día que salga.</p>
+    <p class="lead">Ya en Google Play. Gratis, y en un minuto estás apuntando tu primer gasto.</p>
     <div class="cta-row">
-      <a class="btn btn-mint" href="https://www.instagram.com/hucha_finanzas_personales/" rel="noopener">Seguir en Instagram</a>
+      <a class="btn btn-mint btn-play" href="https://play.google.com/store/apps/details?id=com.pym.huchaapp&amp;referrer=utm_source%3Dweb%26utm_medium%3Dlanding" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14.2-8.5a1 1 0 0 0 0-1.72L6.5 2.64A1 1 0 0 0 5 3.5z"/></svg>
+        <span><small>Descárgala gratis en</small>Google Play</span>
+      </a>
     </div>
   </div>
 </section>
@@ -525,14 +601,14 @@
       <a href="privacidad.html">Privacidad</a>
       <a href="delete-account.html">Borrar mi cuenta</a>
       <a href="mailto:hola.app.finanzas.personales@gmail.com">Contacto</a>
-      <a href="https://www.instagram.com/hucha_finanzas_personales/" rel="noopener">Instagram</a>
+      <a href="https://play.google.com/store/apps/details?id=com.pym.huchaapp&amp;referrer=utm_source%3Dweb%26utm_medium%3Dlanding" rel="noopener">Google Play</a>
     </nav>
   </div>
 </footer>
 
 <script>
   // Sin JavaScript la pagina se ve entera: esto solo anade la entrada suave de
-  // los bloques y la cuenta del dinero libre.
+  // los bloques y la cuenta del ahorro de la maqueta.
   (function () {
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var items = document.querySelectorAll('.reveal');

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descargar Hucha</title>
+<meta name="description" content="Hucha, app gratis de control de gastos para Android.">
+<meta name="theme-color" content="#064E3B">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.png">
+<meta property="og:title" content="Hucha · Control de gastos">
+<meta property="og:description" content="Gratis en Google Play. Sin conectar tu banco.">
+<meta property="og:image" content="https://pabloym.github.io/Finanzas-personales-app/icon.png">
+<!--
+  Enlace para las bios (Instagram, TikTok…): descargar.html?src=instagram_bio
+
+  El navegador de Instagram abre play.google.com como una web y no salta a la
+  app de Play Store. Aquí se manda a market:// (Android lo abre en Play Store)
+  con el referrer, para que Play Console siga separando las descargas por
+  origen. Si no se abre solo, queda el botón.
+-->
+<style>
+  :root { --bg: #F4F7F5; --ink: #0F1F1A; --soft: #4B5F57; --brand: #064E3B; --mint: #34D399; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0B1512; --ink: #E8F2EE; --soft: #9DB3AA; --brand: #34D399; --mint: #064E3B; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
+         background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center; }
+  main { max-width: 360px; }
+  img { width: 88px; height: 88px; border-radius: 22px; }
+  h1 { font-size: 26px; margin: 16px 0 4px; }
+  p { color: var(--soft); margin: 0 0 24px; }
+  a.btn { display: block; padding: 16px 20px; border-radius: 14px; background: var(--brand); color: #fff;
+          font-weight: 700; font-size: 18px; text-decoration: none; }
+  @media (prefers-color-scheme: dark) { a.btn { color: #062B21; } }
+  a.alt { display: inline-block; margin-top: 18px; color: var(--soft); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <img src="icon.png" alt="">
+  <h1>Hucha</h1>
+  <p>Control de gastos gratis. Sin conectar tu banco.</p>
+  <a class="btn" id="abrir" href="https://play.google.com/store/apps/details?id=com.pym.huchaapp">Abrir en Google Play</a>
+  <a class="alt" id="web" href="https://play.google.com/store/apps/details?id=com.pym.huchaapp">¿No se abre? Pulsa aquí</a>
+</main>
+<script>
+  (function () {
+    var APP = 'com.pym.huchaapp';
+    var params = new URLSearchParams(location.search);
+    var clean = function (value, fallback) {
+      return /^[a-z0-9_]{1,30}$/.test(value || '') ? value : fallback;
+    };
+    var referrer = encodeURIComponent(
+      'utm_source=' + clean(params.get('src'), 'web') +
+      '&utm_medium=' + clean(params.get('m'), 'bio') +
+      '&utm_campaign=' + clean(params.get('c'), 'perfil')
+    );
+    var web = 'https://play.google.com/store/apps/details?id=' + APP + '&referrer=' + referrer;
+    var market = 'market://details?id=' + APP + '&referrer=' + referrer;
+    var android = /android/i.test(navigator.userAgent);
+
+    document.getElementById('web').href = web;
+    document.getElementById('abrir').href = android ? market : web;
+
+    if (android) location.href = market;
+    else location.replace(web);
+  })();
+</script>
+</body>
+</html>
